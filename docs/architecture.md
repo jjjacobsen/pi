@@ -347,6 +347,11 @@ browser state across calls and turns. There is no unconditional cleanup after a
 worker report, failure, or cancellation. Session changes, forks, reload, and
 shutdown do not close it
 
+The worker starts headless by default and uses headed mode only when requested
+or necessary. On Hyprland, new headed launches set Chromium's class to
+`pi-agent-browser` for the [exact-class focus rule](environment.md#browser-and-device-workers).
+This does not change a running browser's launch settings
+
 `extensions/lib/browser-runtime.ts` runs the plain CLI for dashboard and close
 commands. Native configuration and environment apply to all calls. To use system
 Chromium, set `AGENT_BROWSER_EXECUTABLE_PATH` in mise. The extension does not

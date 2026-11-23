@@ -32,7 +32,28 @@ Install or configure only what you use
 ## Browser and device workers
 
 Keep the CLIs shared through mise so workers can use them from any project
-The existing browser setup uses `npm:agent-browser` in global mise settings
+The existing browser setup uses `npm:agent-browser` in global mise settings.
+Use version 0.43.0 or newer so subsequent commands can omit launch flags without
+resetting them
+
+On Hyprland 0.56, add this [window rule](https://wiki.hypr.land/configuring/core/rules/window-rules/)
+after the defaults in `~/.config/hypr/hyprland.lua` before using headed mode:
+
+```lua
+hl.window_rule({
+  name = "pi-agent-browser",
+  match = { class = "^pi-agent-browser$" },
+  no_initial_focus = true,
+  focus_on_activate = false,
+  no_follow_mouse = true,
+})
+```
+
+Only new headed launches with `--args "--class=pi-agent-browser"` match.
+The rule blocks initial focus, browser activation requests, and hover focus.
+Click the window or select it with a window shortcut to focus it yourself.
+Existing windows keep their original class. Personal browser windows are not affected
+
 Install the reviewed device CLI the same way, outside this package's npm dependencies
 
 ```bash
