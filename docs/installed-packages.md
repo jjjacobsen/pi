@@ -22,6 +22,6 @@ file whenever packages change. Additional package notes are below
 - Install: `pi install npm:@earendil-works/pi-voice`
 - Commands: `/voice` for dictation and `/voice-settings` for setup
 - Tool: `transcribe_file` for local audio or video files
-- Shortcut: `ctrl + alt + z`
+- Shortcut: `super + z`
 - [Environment requirements](environment.md#voice-configuration)
 - Use speech-to-text for input and read the output, rather than wait for spoken responses. This is the optimal interface setup
