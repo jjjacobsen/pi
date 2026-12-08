@@ -31,10 +31,9 @@ button:enabled { cursor: pointer }
 button:enabled:active { background: var(--control-hover) }
 button:disabled { background: transparent; border-color: light-dark(#c4cad1, #3e4855); color: light-dark(#687381, #929caa) }
 button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px }
-#send, #record { --control-bg: var(--accent-bg); --control-hover: var(--accent-hover); --control-border: var(--accent-border) }
-#send:enabled, #record:enabled { color: var(--accent-text) }
+#send { --control-bg: var(--accent-bg); --control-hover: var(--accent-hover); --control-border: var(--accent-border) }
+#send:enabled { color: var(--accent-text) }
 #send:not([data-stop]) .send-square, #send[data-stop] .send-arrow { display: none }
-#composer[data-recording] #record:enabled { --control-bg: light-dark(#fff1f3, #3d232a); --control-hover: light-dark(#ffe3e8, #512c36); --control-border: light-dark(#b00020, #ff8797); color: light-dark(#b00020, #ff8797) }
 #footer:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .7rem; padding: .25rem 0 .5rem; color: GrayText; font: .75rem ui-monospace, monospace }
 #footer-cwd { flex: 1 1 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 #footer-branch { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -47,11 +46,7 @@ button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px }
 #footer-reasoning { flex-shrink: 0; white-space: nowrap }
 #composer { display: flex; align-items: center; gap: .25rem }
 #composer button { margin: .3rem 0; flex: 0 0 auto; width: 2.75rem; padding: 0 }
-#composer #record { margin-left: auto }
 #composer svg { width: 1.4rem; height: 1.4rem; vertical-align: middle }
-#voice-status { flex: 1; min-width: 0; text-align: center; font-size: .875rem }
-#composer:not([data-voice]) #voice-status, #composer:not([data-voice]) .voice-square, #composer[data-voice] .voice-mic, #composer[data-voice] .idle-action { display: none }
-#composer[data-recording] #voice-status::before { content: ''; display: inline-block; width: .5rem; height: .5rem; margin-right: .5rem; border-radius: 50%; background: light-dark(#b00020, #ff8797) }
 .attachment { display: flex; align-items: center; gap: .5rem; padding: .3rem 0 }
 .attachment img { max-width: 6rem; max-height: 6rem; object-fit: contain }
 #menu { border: 1px solid GrayText; padding: .5rem; margin-bottom: .5rem }
@@ -113,13 +108,10 @@ small { display: block; color: GrayText }
 <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
 <textarea id="prompt" aria-label="Message Pi or type a command" rows="1" maxlength="60000" placeholder="Message Pi or type a command…"></textarea>
 <div id="composer">
-<button id="voice-cancel" type="button" aria-label="Cancel voice" title="Cancel voice and discard audio" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
-<button id="attach" class="idle-action" type="button" aria-label="Attach up to five images" title="Up to five PNG, JPEG, or WebP images. Large images are resized before upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg></button>
-<button id="open-changes" class="idle-action" type="button" aria-label="Changes" title="Changes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 7h8M9 3v8M11 17h8"/></svg></button>
-<button id="commands" class="idle-action" type="button" aria-label="Open command menu" aria-expanded="false" disabled>/</button>
-<button id="send" class="idle-action" type="button" aria-label="Send" title="Send" disabled><svg class="send-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><svg class="send-square" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
-<small id="voice-status" role="status"></small>
-<button id="record" type="button" aria-label="Record a voice message" title="Record a voice message" disabled><svg class="voice-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><svg class="voice-square" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
+<button id="attach" type="button" aria-label="Attach up to five images" title="Up to five PNG, JPEG, or WebP images. Large images are resized before upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg></button>
+<button id="open-changes" type="button" aria-label="Changes" title="Changes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 7h8M9 3v8M11 17h8"/></svg></button>
+<button id="commands" type="button" aria-label="Open command menu" aria-expanded="false" disabled>/</button>
+<button id="send" type="button" aria-label="Send" title="Send" disabled><svg class="send-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><svg class="send-square" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
 </div>
 <button id="reconnect" type="button" hidden>Reconnect</button>
 </form>
@@ -137,90 +129,6 @@ let actionId = '', actionRunning = false, lastErrorId = '', pendingCommand = nul
 const prompt = document.getElementById('prompt');
 const send = document.getElementById('send');
 const reconnect = document.getElementById('reconnect');
-const composer = document.getElementById('composer');
-const recordButton = document.getElementById('record');
-const voiceCancel = document.getElementById('voice-cancel');
-const voiceStatus = document.getElementById('voice-status');
-let voice = null;
-const voiceSupported = window.isSecureContext && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
-const voiceMime = voiceSupported ? ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(type => MediaRecorder.isTypeSupported(type)) : '';
-function releaseMicrophone(job) {
-  if (job.recorder && job.recorder.state !== 'inactive') job.recorder.stop();
-  job.stream?.getTracks().forEach(track => track.stop());
-}
-function cancelVoice(message) {
-  if (!voice) return;
-  const job = voice;
-  voice = null;
-  job.controller.abort();
-  job.chunks = [];
-  releaseMicrophone(job);
-  voiceStatus.textContent = '';
-  if (message) showError(message);
-  controls();
-}
-async function transcribeVoice(job) {
-  voiceStatus.textContent = 'Transcribing…';
-  controls();
-  try {
-    const audio = new Blob(job.chunks, { type: job.recorder.mimeType });
-    job.chunks = [];
-    if (!audio.size) throw new Error('Recording is empty. Record again');
-    const data = await (await request('/transcribe?' + new URLSearchParams({ workspace: job.workspace }), {
-      method: 'POST', headers: { 'Content-Type': audio.type }, body: audio,
-      signal: job.controller.signal,
-    })).json();
-    if (voice !== job || workspace !== job.workspace || data.workspace !== job.workspace) return;
-    if (data.text) {
-      prompt.value += (prompt.value && !/\\s$/.test(prompt.value) ? ' ' : '') + data.text;
-      resizePrompt();
-    } else showError('No speech found. Record again');
-  } catch (error) { if (voice === job) showError(error.message); }
-  finally {
-    if (voice === job) { voice = null; voiceStatus.textContent = ''; controls(); }
-  }
-}
-recordButton.onclick = async () => {
-  if (voice?.recorder?.state === 'recording' && !voice.send) {
-    voice.send = true;
-    voiceStatus.textContent = 'Transcribing…';
-    releaseMicrophone(voice);
-    controls();
-    return;
-  }
-  if (voice || !connected || !workspace || !voiceMime) return;
-  closeMenu();
-  const job = voice = { workspace, controller: new AbortController(), chunks: [], send: false };
-  voiceStatus.textContent = 'Waiting for microphone…';
-  controls();
-  voiceCancel.focus();
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    if (voice !== job) { stream.getTracks().forEach(track => track.stop()); return; }
-    job.stream = stream;
-    const recorder = job.recorder = new MediaRecorder(stream, { mimeType: voiceMime });
-    recorder.ondataavailable = event => {
-      if (voice !== job) return;
-      job.chunks.push(event.data);
-    };
-    recorder.onerror = () => { if (voice === job) cancelVoice('Recording failed. Try again'); };
-    recorder.onstop = () => {
-      if (voice !== job) return;
-      releaseMicrophone(job);
-      if (job.send) transcribeVoice(job);
-      else cancelVoice('Recording stopped. Record again');
-    };
-    recorder.start(1000);
-    voiceStatus.textContent = 'Recording';
-    controls();
-  } catch (error) {
-    if (voice !== job) return;
-    cancelVoice(error.name === 'NotAllowedError' ? 'Microphone blocked. Allow it in browser settings'
-      : error.name === 'NotFoundError' ? 'No microphone found' : 'Cannot start microphone: ' + error.message);
-  }
-};
-voiceCancel.onclick = () => cancelVoice();
-window.addEventListener('pagehide', () => cancelVoice());
 const notice = document.getElementById('notice');
 const noticeMessage = document.getElementById('notice-message');
 function dismissNotice() {
@@ -487,18 +395,8 @@ function controls() {
   send.toggleAttribute('data-stop', stopping);
   send.title = stopping ? 'Stop Pi' : 'Send';
   send.setAttribute('aria-label', send.title);
-  send.disabled = !connected || changing || !!voice || (!stopping && (submitting || pendingImages.some(image => !image.ready)));
-  const recording = voice?.recorder?.state === 'recording' && !voice.send;
-  const voiceFocused = document.activeElement === voiceCancel;
-  composer.toggleAttribute('data-voice', !!voice);
-  composer.toggleAttribute('data-recording', !!recording);
-  recordButton.disabled = voice ? !recording : !connected || !workspace || submitting || changing || !voiceMime;
-  recordButton.title = voice ? (recording ? 'Stop recording and transcribe' : voice.send ? 'Transcribing' : 'Waiting for microphone permission')
-    : !window.isSecureContext ? 'Voice requires HTTPS' : !voiceMime ? 'Voice is not supported in this browser' : 'Record a voice message';
-  recordButton.setAttribute('aria-label', recordButton.title);
-  voiceCancel.hidden = !voice;
-  if (!voice && voiceFocused) recordButton.focus();
-  commandButton.disabled = !connected || submitting || actionRunning || changing || !!voice;
+  send.disabled = !connected || changing || (!stopping && (submitting || pendingImages.some(image => !image.ready)));
+  commandButton.disabled = !connected || submitting || actionRunning || changing;
   changesButton.disabled = !connected || changing || !workspace;
 }
 function resizePrompt() {
@@ -590,7 +488,6 @@ async function request(path, options = {}) {
 function disconnected() {
   clearTimeout(timer);
   connected = false;
-  cancelVoice('Disconnected. Voice cancelled');
   workspace = '';
   if (changes.open) clearChanges('Disconnected. Reconnect, then refresh Changes');
   footer.hidden = true;
@@ -610,7 +507,6 @@ async function poll() {
       const nearBottom = !changes.open && (!leaf || window.innerHeight + window.scrollY >= document.body.scrollHeight - 180);
       const contentChanged = (state.history && state.leaf !== leaf) || stream.textContent !== (state.live?.text || '') || live.hidden !== !state.live;
       if (workspace !== (state.workspace || '')) {
-        cancelVoice('Session changed. Voice cancelled');
         workspace = state.workspace || '';
         if (changes.open) refreshChanges();
       }
@@ -699,7 +595,7 @@ async function poll() {
   }
 }
 async function submitCommand(value, draftText) {
-  if (submitting || actionRunning || !connected || voice) return;
+  if (submitting || actionRunning || !connected) return;
   closeMenu();
   if (value === '/resume') { await openMenu('sessions'); return; }
   submitting = true;
@@ -713,7 +609,7 @@ async function submitCommand(value, draftText) {
 }
 form.onsubmit = async event => {
   event.preventDefault();
-  if ((!prompt.value.trim() && !pendingImages.length) || pendingImages.some(image => !image.ready) || submitting || !connected || voice) return;
+  if ((!prompt.value.trim() && !pendingImages.length) || pendingImages.some(image => !image.ready) || submitting || !connected) return;
   const text = prompt.value;
   const value = text.trim();
   const images = pendingImages.slice();

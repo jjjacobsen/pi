@@ -1,0 +1,12 @@
+{
+  "defaultTools": [
+    "+codemode",
+    "+grep",
+    "+find"
+  ],
+  "fullscreenExitOutput": "resume-hint",
+  "fullscreenWheelScrollLines": 1,
+  "hideThinkingBlock": false,
+  "showHardwareCursor": true,
+  "tuiMode": "fullscreen"
+}

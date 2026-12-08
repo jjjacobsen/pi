@@ -9,13 +9,19 @@ people and organizations I trust
 
 1. `git clone git@github.com:jjjacobsen/pi.git` and `cd` in
 2. `mise trust`, then `mise use -g pi@latest` to install pi
-3. `pi install ~/Projects/pi` to load this repo's extensions, prompts, and skills, then restart pi
-4. Run `/login` to authenticate your model provider, then `/model` to select a model
-5. Apply the [personal pi settings and keybindings](docs/pi-settings.md)
+3. Restore any private preferences and apply the [public Pi defaults](docs/pi-settings.md)
+4. `pi install "$PWD"` to load this repo's extensions, prompts, and skills, then restart Pi
+5. Run `/login` to authenticate your model provider, then `/model` to select a model
 
 See [environment and dependencies](docs/environment.md) for feature-specific API
 keys, browser, device and audio setup, external resources, and development tools
 Optional feature dependencies are not required just to run Pi
+
+## Laptop config sync
+
+Optional [worker sync](docs/pi-settings.md#laptop-worker-sync) sends selected Pi
+preferences, shared private instructions, and the Omarchy palette to enrolled
+SSH hosts. Host-specific instructions stay local
 
 ## Layout
 
@@ -265,19 +271,8 @@ Slash commands reject attachments. Failed sends keep images for retry
 Successful sends remove only submitted images, not additions made during sending
 Unsent images stay only in the page and are lost on refresh or page exit
 
-On HTTPS, press the microphone at the right of the button row to record
-Press the square to stop and transcribe on the Pi host, then append text to the
-editable composer. It never sends the text automatically. The X on the left
-cancels recording without upload, or cancels a pending transcription
-Stop Pi only stops the agent
-Voice has no imposed recording duration, audio size, upload, or processing timeout
-Browser memory, host disk/RAM, and the selected model still limit recording length
-Voice uses the current Pi Voice transcribe-cpp model and language through the public
-[transcribe-cpp API](https://github.com/handy-computer/transcribe.cpp), with a
-separate model instance that is unloaded after each request. Pi Voice is unchanged
-The host needs `pi install npm:@earendil-works/pi-voice` and `ffmpeg` from PATH,
-or `PI_VOICE_FFMPEG_PATH` when set. Git installs are not supported
-See [voice setup](docs/environment.md#remote-browser)
+To dictate a message on your phone, tap the message field and use your phone's
+keyboard dictation. Review the text before you send it
 
 Press Changes in the header for a full-screen, read-only review of the current
 repository. It lists staged, unstaged, and untracked files with combined line

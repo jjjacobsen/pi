@@ -1,0 +1,8 @@
+{
+  "tui.altScreen.halfPageDown": "pageDown",
+  "tui.altScreen.halfPageUp": "pageUp",
+  "tui.altScreen.pageDown": [],
+  "tui.altScreen.pageUp": [],
+  "tui.altScreen.top": "home",
+  "tui.altScreen.bottom": "end"
+}
