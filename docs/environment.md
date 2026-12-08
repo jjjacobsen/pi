@@ -21,6 +21,7 @@ Install or configure only what you use
 - Bash and Git
 - agent-browser and Chrome/Chromium
 - agent-device (latest) for the device worker, plus Android SDK platform-tools (`adb`) and a prepared dedicated Android emulator
+- Pi Voice (`pi install npm:@earendil-works/pi-voice`) and FFmpeg for remote voice
 - lazygit
 - Neovim
 - PipeWire on Linux or `afplay` on macOS
@@ -114,8 +115,48 @@ Images that the browser cannot decode or resize stay unsent with an error
 Submitted images go to the model provider and normal Pi session storage
 
 After an extension update, run `/reload` and refresh the browser page. If the
-listener code changed, run `/remote off`, then `/remote` and open the new link.
-`/reload` does not replace an active listener
+listener code changed, including when you add remote voice back, run `/remote off`,
+then `/remote` and open the new link. `/reload` does not replace an active listener
+
+<a id="remote-voice-setup"></a>
+
+Remote voice needs browser HTTPS, microphone permission, and MediaRecorder support
+for WebM/Opus or MP4, including Safari's MP4 recording. HTTP over Tailscale is
+not a secure browser context and cannot use the microphone
+The host needs `ffmpeg` in Pi's PATH, or `PI_VOICE_FFMPEG_PATH` set to its
+executable path, as supported by Pi Voice. On macOS, Homebrew's
+`/opt/homebrew/bin/ffmpeg` works through PATH. On Linux, the distribution's
+`ffmpeg` works through PATH. Restart Pi after changing its environment
+Install Pi Voice with `pi install npm:@earendil-works/pi-voice`
+Remote voice uses its public transcribe-cpp module at
+`<agent_dir>/npm/node_modules/transcribe-cpp/dist/index.js` and the matching
+native runtime installed by npm. Git installs are not supported
+`<agent_dir>` comes from Pi's `getAgentDir()`, normally `~/.pi/agent`, with
+`PI_CODING_AGENT_DIR` as the override. It reads `<agent_dir>/pi-voice.json`
+version 1 with `backend.type: transcribe-cpp`, a readable local `model.path`,
+and `transcriptionLanguage`. Select and download the model through
+`/voice-settings` first. Settings are read for each request
+No Pi Voice source is imported or changed, and no model is downloaded by remote
+Other backends fail with an error. The separate remote model adds memory use
+and load time, with one remote request at a time and disposal after each request
+Voice has no imposed recording duration, audio byte cap, upload deadline, FFmpeg
+deadline, or processing timeout. Encoded uploads stream to disk, and FFmpeg writes
+the full decoded PCM to disk before inference. Allow disk space for both files
+Browser recording memory, host RAM/disk, runtime buffer limits, and model limits
+still apply. PCM needs 64,000 bytes per second, about 38.4 MB for ten minutes,
+plus native model compute memory. The native call borrows a full Float32Array
+The current Parakeet Unified model reports no audio-length cap through the public
+API, but its offline full-attention pass can exhaust memory on long recordings
+Other models can have input or output limits. See the upstream
+[audio input limits](https://github.com/handy-computer/transcribe.cpp/blob/main/docs/input-limits.md)
+Native model loading has no abort API. Cancellation waits for load to finish,
+then disposes the model before another request can start
+Cancel voice during recording discards audio without upload. Leaving the page,
+connection loss, or session replacement also discards recording
+Stop recording uploads once, appends the transcript to current typed text, and
+never sends it. Temporary host audio files are removed after processing
+Audio never enters Pi history. Transcript text enters normal Pi history only
+when the user presses Send
 
 Load this extension globally to keep access working when a terminal session
 switch enters another working directory. If the replacement runtime does not
@@ -184,3 +225,4 @@ script install. Both sides use the default Pi agent directory, `~/.pi/agent`
 - Obsidian organizer: `~/Projects/obsidian-organize`
 - Anki source notes: `~/Projects/memory`
 - TypeSafe skill: `~/.agents/skills/typesafe-ai`
+- Remote voice: Pi Voice transcription model, downloaded through `/voice-settings`

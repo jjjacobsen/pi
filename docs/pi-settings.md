@@ -71,4 +71,7 @@ and remove the `pi-worker-sync` theme hook. To return to a standalone
 Use Voxtype for system-wide desktop dictation, including in the Pi terminal.
 Set it up in the OS. Pi setup and worker sync do not configure it
 
-On a phone, use keyboard dictation in the `/remote` message field
+On a phone, use the microphone button below the `/remote` message field on HTTPS.
+Follow the [remote voice setup](environment.md#remote-voice-setup) on each Pi host.
+Worker sync does not copy the voice settings or model. Use phone keyboard
+dictation if the browser cannot record

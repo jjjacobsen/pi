@@ -622,8 +622,9 @@ has no external resources, uses nonce-based CSP, cannot be framed, disables
 caching and referrers, and renders conversation data only with `textContent`.
 Text-only and command JSON bodies are limited to 64 KiB. Image prompt JSON
 bodies are limited to 70 MiB, with up to five images at 10 MiB each, and decoded
-text to 64 KiB UTF-8. A per-request timer enforces a 60-second upload deadline.
-The header timeout is 10 seconds
+text to 64 KiB UTF-8. Non-voice request uploads have a per-request 60-second deadline
+Authenticated voice uploads are exempt. Node's shared requestTimeout is disabled
+because it cannot exempt one request. Header timeout stays at 10 seconds
 CSP permits only blob URLs for images, for the local pending-image preview
 The extension adds no general file-serving, tool-execution, or shell endpoint
 
@@ -722,6 +723,57 @@ Failed sends retain attachments. Success removes only the submitted images,
 preserving additions during sending and any changed message. Image uploads get
 a 60-second browser deadline, ordinary requests 15 seconds. No upload retry is automatic. Pending
 images are not stored across page exits. History still uses `[Image omitted]`
+
+`POST /transcribe?workspace=<id>` accepts authenticated WebM or MP4 audio,
+never a prompt. `lib/remote-voice.ts` reads the version-1 Pi Voice settings at
+`<agent_dir>/pi-voice.json` and dynamically imports the public entry at
+`<agent_dir>/npm/node_modules/transcribe-cpp/dist/index.js` from Pi's npm
+installation of `@earendil-works/pi-voice`. Its native runtime is installed by
+npm. Git installs are not supported
+Pi's `getAgentDir()` supplies the agent directory and honors `PI_CODING_AGENT_DIR`
+It does not import Pi Voice source or share its
+model. The configured backend must be transcribe-cpp. Model path and language
+are read on each request, with `auto` mapped to library language detection
+The public `TranscribeModel.load`, `model.transcribe` with `timestamps: none`
+and an abort signal, and `model.dispose` handle inference without downloads
+
+One process-owned voice slot holds only an abort controller and completion
+promise. Concurrent requests are refused, not queued. Shutdown, reload,
+session replacement, remote off, and client disconnect abort the request
+Shutdown waits for cleanup, so replacement cannot start another model load. Native load has no cancellation parameter, so it must finish
+before disposal. Native inference cancellation is cooperative
+Uploads stream to a private temporary file with backpressure, without a size or
+upload deadline. Spawned `ffmpeg` from PATH, or `PI_VOICE_FFMPEG_PATH` when set,
+decodes the full recording to a temporary mono 16 kHz f32le file, without a
+duration cap, process deadline, or exec output buffer. It retains file/pipe protocols only and no shell. Cancellation kills
+FFmpeg and waits for close before cleanup. Both files are removed in `finally`
+The decoded file streams into one full Float32Array, without readFile's fixed
+per-file ceiling or a second full PCM copy
+The model is disposed after every transcription, including errors and aborts
+There is no imposed voice processing deadline. Browser recording memory, host
+disk and RAM, runtime buffer limits, and the selected model remain practical limits
+The configured Parakeet Unified model reports maxAudioMs and effectiveMaxAudioMs
+as zero, meaning no model audio-length cap. Its offline call uses full attention
+in one pass, not an automatic long-form chunker, so compute memory grows with audio
+Other models can reject long input or report output truncation
+
+The HTTPS page detects MediaRecorder WebM/Opus or MP4 support and requests the
+phone microphone only when the rightmost microphone button is pressed
+The same button becomes a stop square and uploads once when pressed. Cancel voice
+during recording clears local chunks without upload or inference. There is no
+recording duration or byte cap, auto-stop timer, or transcription fetch deadline
+Recording chunks stay in browser memory until Stop recording or cancellation
+All finish, cancel, error, and pagehide paths stop microphone tracks, including
+late permission grants
+During voice input, the button row shows a cancel X on the left, compact status,
+and the stop square on the right, with the normal Send/Stop Pi action hidden
+The square is disabled while permission or transcription is pending
+Cancel also aborts a pending upload or inference request
+The returned transcript is appended to the latest textarea text with a separator,
+without submission, input events, or automatic command menus
+Workspace markers and handler identity reject stale work. Browser workspace
+changes and disconnects cancel voice, so an old response cannot alter a new
+session's composer. No audio is persisted in browser storage or Pi sessions
 
 The action button after `/` sends while idle and requests `/stop` during Working,
 Compacting, or Waiting for a terminal dialog. Stop ignores draft validation and

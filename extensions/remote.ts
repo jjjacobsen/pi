@@ -8,6 +8,7 @@ import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import { resizeImage, SessionManager, type ExtensionAPI, type ExtensionContext, type ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import { Text, visibleWidth } from "@earendil-works/pi-tui";
 import { remotePage } from "./lib/remote-page";
+import { transcribeRemoteAudio } from "./lib/remote-voice";
 import { readChange, readChanges } from "./lib/remote-changes";
 import { readFooterState, type FooterState } from "./lib/footer-state";
 import { readRemoteCommand, type RemoteCommandResult } from "./lib/remote-command";
@@ -43,6 +44,7 @@ interface RemoteAccess {
   actionVersion?: number;
   replacementId?: string;
   footer?: FooterState | null;
+  voice?: { controller: AbortController; done: Promise<string> };
 }
 const processState = globalThis as typeof globalThis & { [accessKey]?: RemoteAccess };
 
@@ -155,6 +157,8 @@ async function start(access: RemoteAccess, signal: AbortSignal) {
   let origin: string;
 
   async function handle(request: IncomingMessage, response: ServerResponse) {
+    // Node's server.requestTimeout cannot exempt one upload. Keep the existing
+    // deadline here, then remove it only for authenticated voice requests
     const uploadTimeout = setTimeout(() => {
       if (request.complete) return;
       if (!response.headersSent) reply(response, 408, "Request upload timed out");
@@ -186,7 +190,10 @@ async function start(access: RemoteAccess, signal: AbortSignal) {
       return response.end(JSON.stringify({ accessToken }));
     }
     if (!matches(request.headers.authorization, `Bearer ${accessToken}`)) return reply(response, 401, "Open the link from /remote in the terminal");
-    if (access.handle) return access.handle(request, response, url);
+    if (access.handle) {
+      if (request.method === "POST" && url.pathname === "/transcribe") clearTimeout(uploadTimeout);
+      return access.handle(request, response, url);
+    }
     if (request.method === "GET" && url.pathname === "/state") {
       response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       return response.end(JSON.stringify({ version: "", state: access.transition, pending: false, live: null, action: access.action, footer: access.transition === "Reloading" ? access.footer : null }));
@@ -250,6 +257,13 @@ export default function (pi: ExtensionAPI) {
     await showQr(ctx, access.link, qrController.signal);
   }
 
+  async function stopVoice() {
+    const voice = access.voice;
+    voice?.controller.abort();
+    // Loading has no cancellation API. Keep the slot until cleanup finishes
+    if (voice) await voice.done.catch(() => {});
+  }
+
   async function stop() {
     hideQr();
     access.controller?.abort();
@@ -261,6 +275,7 @@ export default function (pi: ExtensionAPI) {
     access.action = undefined;
     access.replacementId = undefined;
     access.footer = null;
+    await stopVoice();
     const previous = access.server;
     access.server = undefined;
     if (previous) {
@@ -312,6 +327,7 @@ export default function (pi: ExtensionAPI) {
     access.handle = undefined;
     access.hideQr = undefined;
     access.transition = event.reason === "reload" ? "Reloading" : "Switching session";
+    await stopVoice();
     if (event.reason === "quit") await stop();
   });
   pi.on("message_start", (event) => {
@@ -413,6 +429,29 @@ export default function (pi: ExtensionAPI) {
     access.hideQr = hideQr;
     const workspace = randomBytes(16).toString("hex");
     const handle = async (request: IncomingMessage, response: ServerResponse, url: URL) => {
+      if (request.method === "POST" && url.pathname === "/transcribe") {
+        if (url.searchParams.get("workspace") !== workspace) return reply(response, 409, "Session changed. Record again in the current session");
+        if (!/^audio\/(webm|mp4)(;|$)/i.test(request.headers["content-type"] || "")) return reply(response, 415, "Record WebM or MP4 audio");
+        if (access.voice) return reply(response, 409, "Another recording is being transcribed. Wait, then record again");
+        const controller = new AbortController();
+        const cancel = () => controller.abort(new Error("Voice request cancelled"));
+        response.once("close", cancel);
+        const voice = { controller, done: transcribeRemoteAudio(request, controller.signal) };
+        access.voice = voice;
+        try {
+          const text = await voice.done;
+          if (access.handle !== handle) return reply(response, 409, "Session changed. Record again in the current session");
+          if (response.destroyed) return;
+          response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+          return response.end(JSON.stringify({ workspace, text }));
+        } catch (error) {
+          if (!response.destroyed) return reply(response, 400, controller.signal.aborted ? controller.signal.reason.message : error.message);
+        } finally {
+          response.removeListener("close", cancel);
+          if (access.voice === voice) access.voice = undefined;
+        }
+        return;
+      }
       if (request.method === "GET" && url.pathname === "/changes") {
         if (url.searchParams.get("workspace") !== workspace) return reply(response, 409, "Session changed. Wait for the current session, then refresh Changes");
         const path = url.searchParams.get("path");
