@@ -25,7 +25,7 @@ link() {
     fi
 }
 
-run_sync compose
+run_sync compose controller
 mkdir -p "$units" "$hooks"
 link "$repo" "$sync_dir/repo"
 for unit in pi-worker-sync.service pi-worker-sync.timer; do

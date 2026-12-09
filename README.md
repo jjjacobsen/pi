@@ -21,7 +21,8 @@ Optional feature dependencies are not required just to run Pi
 
 Optional [worker sync](docs/pi-settings.md#laptop-worker-sync) sends selected Pi
 preferences, shared private instructions, and the Omarchy palette to enrolled
-SSH hosts. Host-specific instructions stay local
+SSH hosts. The controller and workers get separate computer-use rules.
+Host-specific instructions stay local
 
 ## Layout
 

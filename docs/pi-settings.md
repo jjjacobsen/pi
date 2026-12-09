@@ -15,10 +15,12 @@ to the start and end. On Mac, use Fn with the arrow keys
 Keep an encrypted backup outside this repo. For the laptop, keep:
 
 - `~/.config/pi-worker-sync/AGENTS.common.md`: shared personal instructions,
-  without secrets. Keep credentials, local paths, and tool availability out
-- `~/.config/pi-worker-sync/AGENTS.local.md`: laptop paths, tool and credential
-  availability, and other laptop-only instructions. Back up each worker's own
-  `AGENTS.local.md` separately. Do not restore the laptop copy on a worker
+  without secrets. Keep host roles, credentials, local paths, and tool
+  availability out
+- `~/.config/pi-worker-sync/AGENTS.controller.md`: laptop paths, tool and
+  credential availability, and other controller-only instructions
+- `~/.config/pi-worker-sync/AGENTS.worker.md` on each worker: that host's own
+  instructions. Back up each worker copy separately
 - `~/.config/pi-worker-sync/hosts`: optional worker SSH alias list
 - `~/.pi/agent/settings.json`, `keybindings.json`, and `*-model.json`: preferences
   and model choices not included in the public defaults. Keep any custom
@@ -35,13 +37,17 @@ Use `/login` and `/model` if you did not restore provider auth and model choice
 
 ## Laptop worker sync
 
-1. Put the shared instructions and the laptop instructions in the two private
-   files above. If you have an existing `~/.pi/agent/AGENTS.md`, back it up and
-   split it first. The sync utility generates `AGENTS.md`. Do not edit it
-2. On each worker, back up the old `AGENTS.md` and put worker-only instructions
-   in `~/.config/pi-worker-sync/AGENTS.local.md`. An empty local file is valid.
-   The worker needs an existing `~/.pi/agent/settings.json`. No worker script
-   install is necessary
+1. Restore the common and controller files on the laptop. Restore each
+   worker's own worker file on that host. If you have a standalone
+   `~/.pi/agent/AGENTS.md`, back it up and split it first. For old sync setups,
+   move `AGENTS.local.md` to the new name for that host's role and remove the
+   old computer-use rule from `AGENTS.common.md`. Leave the shared file
+   role-neutral
+2. On each worker, back up the old `AGENTS.md` before the first sync. An empty
+   `AGENTS.worker.md` is valid. The worker needs an existing
+   `~/.pi/agent/settings.json`. For normal sync, no worker script install is
+   necessary. Sync generates `AGENTS.md`. Do not edit it. An
+   `AGENTS.override.md` in the same directory takes precedence in Pi
 3. On the laptop, add one SSH alias per line to `~/.config/pi-worker-sync/hosts`.
    Use mode `600` for private files and `700` for their parent directory. Use
    known host keys and SSH that works without a prompt from a user service
@@ -60,11 +66,36 @@ instructions on the host that uses them. Changes take effect on the next sync.
 Remove an alias from `hosts` to stop sending updates to that host. This does not
 undo previous updates. Run the bootstrap again if you move the clone
 
-For laptop instructions without worker sync, restore the two private instruction
-files and run `uv run --no-project --offline --no-python-downloads --python /usr/bin/python3 scripts/pi-worker-sync.py compose`.
+To regenerate laptop instructions only, restore the common and controller
+files and run:
+
+```sh
+uv run --no-project --offline --no-python-downloads --python /usr/bin/python3 scripts/pi-worker-sync.py compose controller
+```
+
+For a worker, restore `AGENTS.worker.md` and sync from the laptop. To compose
+worker instructions only, run the same script with `compose worker` on the
+worker and pass the common file on standard input
+
 To stop the timer, run `systemctl --user disable --now pi-worker-sync.timer`
 and remove the `pi-worker-sync` theme hook. To return to a standalone
 `AGENTS.md`, restore it from backup after stopping sync to that host
+
+### Computer use by role
+
+- Use a dedicated worker first for requested desktop, browser, and emulator
+  tasks. Routine actions within the requested task need no separate approval
+- The personal controller keeps its automation tools. Use background APIs
+  and non-interactive checks there by default. Browser, desktop, and device
+  interaction on the controller requires an explicit request or approval for
+  that host. Never take focus from the user. The `browser` and `device` tools
+  run on the host that invokes them. They do not route to another host
+- Sync enrollment does not make a host a dedicated desktop or emulator worker.
+  Check that the target is appropriate and available. Report a blocker if no
+  suitable worker is available. Do not fall back to the controller on your own
+- Existing rules still apply to destructive operations, installs, deployments,
+  authentication, physical devices, and external actions. Pass these rules
+  and the authorized task scope to a delegated automation tool
 
 ## Dictation
 

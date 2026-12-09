@@ -833,10 +833,13 @@ selection, packages, and trust. It sends keybindings, the browser, commit,
 device, image, and subagent model slots, and the exact generated Omarchy
 palette. Missing keybindings or model slot files do not remove worker files
 
-The laptop sends only `AGENTS.common.md`, not its generated `AGENTS.md` or
-`AGENTS.local.md`. Each host combines the common text with its own local
-instructions. A missing local input stops the update before any files change
-on that host. Sync does not read or send auth, sessions, or other files
+For instructions, the laptop sends only the role-neutral `AGENTS.common.md`.
+The laptop uses the controller policy and `AGENTS.controller.md`. The SSH
+receiver uses the worker policy and `AGENTS.worker.md`, never the controller
+file or the laptop's generated `AGENTS.md`. Both policies come from the sync
+script, not from the payload. A missing role file stops the update before any
+files change on that host. Sync does not read or send auth, sessions, or other
+files. The role policy is an instruction, not a tool or OS permission check
 
 SSH carries the config on standard input. The worker skips unchanged files
 and replaces each changed file atomically. The timer retries failed transfers

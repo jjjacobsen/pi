@@ -36,6 +36,12 @@ repository development tools. Update Pi through the system package manager
 The package ships `CHANGELOG.md`, `README.md`, `docs/`, and `examples/` under
 `/usr/lib/pi-coding-agent`
 
+## Dedicated desktop worker
+
+For the Raspberry Pi 5 on Debian ARM64, run `ssh -T pi5 'sudo -n bash -s' < scripts/pi5-desktop.sh` from this clone. This enables a private Xvfb/Openbox desktop at boot, with no network listener. On the worker, run `sudo -u pi-desktop pi-desktop COMMAND` to launch an app or use `xdotool` for input. Capture the desktop with `sudo -u pi-desktop pi-desktop screenshot > /tmp/worker-screen.png` and inspect the PNG. Do not target the host login display. The separate desktop account is not a sandbox for untrusted code
+
+For browser tasks use the Pi browser tool with headless `agent-browser`. For Android tasks use a worker with a supported emulator host and a dedicated AVD. The Google Android Emulator does not ship a Linux ARM64 host build for the Pi 5
+
 ## Browser and device workers
 
 Keep the CLIs shared through mise so workers can use them from any project
@@ -225,7 +231,9 @@ The [defaults and worker sync bootstrap](pi-settings.md) needs `uv` and
 `/usr/bin/uv`, the generated Omarchy palette at
 `~/.local/state/omarchy/current/theme/pi.json`, and non-interactive SSH with
 verified host keys. Workers use `/usr/bin/python3` over SSH and need no sync
-script install. Both sides use the default Pi agent directory, `~/.pi/agent`
+script install. Both sides use the default Pi agent directory, `~/.pi/agent`,
+and need their [own role file](pi-settings.md#private-backup) in
+`~/.config/pi-worker-sync/`
 
 ## Local resources
 
