@@ -15,7 +15,7 @@ Install or configure only what you use
 
 ## Tools and packages
 
-- Pi 1.4.0 or newer
+- Pi 1.8.0 or newer
 - mise
 - Node.js 24.22.1, pinned in `mise.toml`, and npm
 - Bash and Git
@@ -27,6 +27,14 @@ Install or configure only what you use
 - PipeWire on Linux or `afplay` on macOS
 - `xdg-open` on Linux or `open` on macOS
 - GitHub CLI (`gh`)
+
+### Pi on Omarchy
+
+If `command -v pi` reports `/usr/bin/pi` and `pacman -Qo /usr/bin/pi` confirms
+`pi-coding-agent` owns it, skip the README's mise Pi install step. Keep mise for
+repository development tools. Update Pi through the system package manager
+The package ships `CHANGELOG.md`, `README.md`, `docs/`, and `examples/` under
+`/usr/lib/pi-coding-agent`
 
 ## Browser and device workers
 

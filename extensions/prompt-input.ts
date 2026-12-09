@@ -13,10 +13,12 @@ export default function (pi: ExtensionAPI) {
     const path = fileURLToPath(new URL(`../prompts/${name}.md`, import.meta.url));
     if (command?.source !== "prompt" || command.sourceInfo.path !== path) return;
 
-    // Keep the text as one argument for pi's quote-aware template parser.
+    // Close the quote before trailing backslashes so they cannot escape it.
+    // Pi keeps the unquoted suffix in the same argument.
+    const argument = input.replaceAll("'", "\\'").replace(/(?<!\\)\\*$/, "'$&");
     return {
       action: "transform",
-      text: `/${name} '${input.replaceAll("'", "'\"'\"'")}'`,
+      text: `/${name} '${argument}`,
     };
   });
 }

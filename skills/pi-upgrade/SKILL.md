@@ -16,22 +16,27 @@ installed pi program. Do not commit
 ## Workflow
 
 1. Read `AGENTS.md`, `README.md`, `docs/architecture.md`,
-   `docs/papercuts.md`, `package.json`, and `mise.toml`
+   `docs/environment.md`, `docs/papercuts.md`, `package.json`, and `mise.toml`
 2. Confirm this is Jonah's custom pi repository. Preserve all existing worktree
    changes and identify them before editing
-3. Get the installed version from `pi --version`. Get the reviewed version from
-   the exact `@earendil-works/pi-coding-agent` development dependency in
-   `package.json`. Require all three pi development dependencies to have the
-   same exact reviewed version:
+3. Run `command -v pi` to identify the active launcher and `pi --version` to get
+   its version. Get the reviewed version from the exact
+   `@earendil-works/pi-coding-agent` development dependency in `package.json`.
+   Require all three pi development dependencies to have the same exact reviewed
+   version:
    - `@earendil-works/pi-ai`
    - `@earendil-works/pi-coding-agent`
    - `@earendil-works/pi-tui`
-4. Locate the installed release at `$(mise where pi)/pi`. Read each complete
-   changelog release section newer than the reviewed version through the
-   installed version. Follow and read local documentation referenced by a
-   relevant entry. If the installed changelog does not contain the full range,
-   fetch the missing tagged changelog or release information from the official
-   `earendil-works/pi` repository
+4. Use `CHANGELOG.md` and `docs/` from the same installation as the active
+   launcher:
+   - Omarchy: `/usr/bin/pi` from the `pi-coding-agent` package uses
+     `/usr/lib/pi-coding-agent`
+   - mise: use `$(mise where pi)/pi` only if mise manages the active launcher
+
+   Read each complete changelog release section newer than the reviewed version
+   through the installed version. Read the local documentation referenced by
+   relevant entries. If a changelog section or document is missing, use the
+   corresponding release tag in the official `earendil-works/pi` repository
 5. Map this repository's pi usage before judging relevance. Read every extension
    and skill that uses an affected API or behavior. Search imports and API calls
    instead of guessing from filenames

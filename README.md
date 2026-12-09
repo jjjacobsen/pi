@@ -184,13 +184,11 @@ selection is saved for all sessions and does not change your coding model
 saves original files without overwrites, and returns a reduced preview
 The picker and settings writes are shared with subagent, browser, device, and commit
 
-Pi 1.5.0 still sends image-only OpenRouter models to Chat Completions. A small
-registered provider adapter sends them to OpenRouter's Images API and preserves
-Pi's client identity headers. The selected model does not change
-The custom Vercel integration and `/image-thinking` are removed because Pi has
-no native image-thinking control. It uses existing Pi credentials and the
-selected provider's billing, not Codex subscription usage. Usage counts toward
-session totals. See [docs/imagegen.md](docs/imagegen.md) for setup and limits
+Requires Pi 1.8.0 or newer. Pi handles both OpenRouter image endpoints and uses
+its existing provider credentials. There is no `/image-thinking` control
+Charges go to the selected provider, not the Codex subscription. Reported usage
+counts toward session totals. See [docs/imagegen.md](docs/imagegen.md) for setup
+and limits
 
 ### lazygit - full-screen git TUI via /lg
 
@@ -350,7 +348,14 @@ writes the answer and cites sources with `[n]`. `answer` mode keeps longer
 excerpts, while `results` shortens them to reduce downstream context. Both use
 the same Exa `auto` request, not different API price or latency tiers
 
-Adapted from `pi-web-access` and the earlier Codex-backed search
+On Omarchy, run `pi config` and disable only
+`~/.pi/agent/extensions/omarchy/extensions/web-search.ts`. Or add
+`"-extensions/omarchy/extensions/web-search.ts"` to the `extensions` array in
+`~/.pi/agent/settings.json`. Keep `web-fetch.ts` enabled for `web_fetch`.
+Run `/reload` in any open Pi session
+
+Adapted from `pi-web-access` and the earlier Codex-backed search. Error
+redaction follows [Omarchy's web search](https://github.com/omacom/omarchy/pull/20326)
 
 ### subagent - isolated task delegation
 

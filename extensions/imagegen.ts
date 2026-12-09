@@ -4,11 +4,10 @@ import { Type } from "typebox";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
-import { discoverImageModels, imageFormat, registerImageProviders } from "./lib/image-providers";
+import { discoverImageModels, imageFormat } from "./lib/image-providers";
 import { modelKey, registerWorkerModel } from "./lib/worker-model";
 
 export default function imagegenExtension(pi: ExtensionAPI) {
-  registerImageProviders(pi);
   const readConfig = registerWorkerModel(pi, "image", "Image", {
     getModels: discoverImageModels,
     thinking: false,

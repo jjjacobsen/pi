@@ -261,7 +261,10 @@ export default function searchExtension(pi: ExtensionAPI) {
           ...(result.usage ? { usage: result.usage } : {}),
         };
       } catch (error) {
-        return toolError(error instanceof Error ? error.message : String(error));
+        const message = error instanceof Error ? error.message : String(error);
+        const key = trimAscii(apiKey);
+        if (!key) return toolError(message);
+        return toolError(message.replaceAll(encodeURIComponent(key), "[REDACTED]").replaceAll(key, "[REDACTED]"));
       }
     },
   });

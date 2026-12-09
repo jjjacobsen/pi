@@ -37,10 +37,11 @@ pins the TypeScript version. `mise x -- hk check --all` must stay green
 # Prompt input extension (`extensions/prompt-input.ts`)
 
 An `input` hook quotes the raw text after `/fix-stack`, `/goal`, `/handoff`,
-`/implement`, `/q`, and `/worktree` as one argument before pi expands the template. This preserves
-newlines, indentation, and quotes with the existing `$@` placeholders and
-`/goal` default. Command source paths restrict this behavior to this package's
-prompt files. Extension-injected messages and other commands are unchanged
+`/implement`, `/q`, and `/worktree` as one argument before pi expands the template
+This preserves newlines, indentation, quotes, and trailing backslashes with
+those templates' `$@` placeholders and `/goal` default. Command source paths
+restrict this behavior to this package's prompt files. Extension-injected
+messages and other commands are unchanged
 
 # Commit extension (`extensions/commit.ts`)
 
@@ -203,39 +204,22 @@ The `imagegen` tool reads that choice for each call and resolves it against the
 available image catalog. An unavailable model fails without switching providers
 It sends text and local reference image blocks to
 `ctx.modelRegistry.generateImages()`. References require image input support
-Pi owns credentials and catalog updates. `extensions/lib/image-providers.ts`
-lists native models, identifies file formats, and registers a small OpenRouter
-image implementation through `pi.registerProvider()`. The registration keeps
-Pi's built-in models, authentication, chat, and classifier implementations
+`extensions/lib/image-providers.ts` lists native models and identifies file
+formats. Pi owns credentials, headers, catalog updates, and endpoint routing
+Pi 1.8.0 or newer handles both OpenRouter image APIs: `openrouter-images` uses
+`POST /images`, and `openrouter-chat-images` uses Chat Completions. The extension
+registers no provider and does not switch endpoints or models on failure
 
 All returned images are saved with their original bytes, correct format suffix,
 and numbered names for additional images. Exclusive writes use Pi's file
 mutation queue and never overwrite existing files. The first image gets a
 preview capped at 1024 pixels per side and 1 MB. Native text blocks accompany
-the paths. Native usage feeds tool usage and details, including returned errors
-with usage. Native Chat Completions cost is a catalog-based estimate. The
-image-only adapter uses OpenRouter's reported `usage.cost` when present and
-marks that total with `cost.totalFromProvider: true`
-
-Pi 1.5.0 still incorrectly sends image-only OpenRouter models to Chat Completions
-The registered adapter uses `POST /images` for models without text output,
-sending `prompt` and optional `input_references` and normalizing `data[].b64_json`
-It applies Pi's client identity headers before model and request header overrides,
-including explicit `null` removals
-Models with text output delegate to Pi's built-in image implementation
-The tool still calls `ctx.modelRegistry.generateImages()` for the exact saved
-model. There is no endpoint retry or model substitution
-The old Vercel adapter is removed. Providers need native image models and an
-image implementation to appear here. `/image-thinking` is removed because the
-native image API has no thinking control. Selecting a model writes only its
-reference, without the old API mode or thinking metadata
+the paths. The tool passes native usage to Pi session totals and tool details,
+including returned errors with usage
 
 Generation has a five-minute deadline, shares the agent abort signal, and sets
 `maxRetries: 0` to prevent native request retries. Native error, aborted, and
-empty-image responses return failed tool results. No dependencies are added
-Runtime support requires Pi 1.4.0 for the client identity API. The tool uses
-`ModelRegistry.generateImages` directly. The explicit image-only provider
-adapter is necessary until Pi supports OpenRouter's dedicated Images API
+empty-image responses return failed tool results
 
 See [imagegen.md](imagegen.md) for the tool contract, billing details, and limits
 
@@ -697,8 +681,8 @@ The server validates the array and count, each image's base64, source size and
 format, selected model image input support, and `images.blockImages`
 It calls public `resizeImage` for each image with the selected model's
 `inputLimits.images.resize`, or Pi's default limits
-This runs even with automatic resizing disabled because queued follow-ups can
-skip Pi's prompt resize path. Decode or resize failures reject the request
+The server validates and resizes images before accepting the upload, even when
+Pi's automatic resizing is off. Decode or resize failures reject the request
 Session replacement, compaction, and model changes during resize require retry
 
 The endpoint rejects leading slash commands and submits literal text or native
@@ -789,8 +773,10 @@ sendable with arguments. Their text clears only after successful completion
 commit, commit-and-push, and status. The last three appear only when their
 extension answers the synchronous `lib/remote-command.ts` event-bus request
 No skills, templates, source paths, or system-prompt data are exposed
-`GET /sessions` uses `SessionManager.list()` for the current working directory and active storage directory. It returns IDs,
-display names, modification times, message counts, and the current-session flag
+`GET /sessions` and `/resume` list sessions for the session manager's working
+directory, using its custom storage directory only when configured
+`GET /sessions` returns IDs, display names, modification times, message counts,
+and the current-session flag
 The browser uses these entries in a searchable resume picker, opened by choosing
 Resume or sending `/resume`. Search is not focused automatically, and choosing a
 session submits immediately without opening the keyboard

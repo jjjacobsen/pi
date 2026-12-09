@@ -56,6 +56,12 @@ const builtins = [
 ];
 const extensionCommands = ["commit", "commit-and-push", "status"];
 
+function listSessions(ctx: ExtensionContext) {
+  // Pi passes the full manager, but its read-only type omits getCustomSessionDir.
+  const sessionManager = ctx.sessionManager as ExtensionContext["sessionManager"] & Pick<SessionManager, "getCustomSessionDir">;
+  return SessionManager.list(sessionManager.getCwd(), sessionManager.getCustomSessionDir());
+}
+
 async function showQr(ctx: ExtensionContext, link: string, signal: AbortSignal) {
   const helpText = `Scan with a phone on Tailscale. Keep this code and link private\n${link}\nKeep typing below. /remote hide hides this code, /remote off stops access`;
   const help = new Text(helpText, 0, 0);
@@ -385,7 +391,7 @@ export default function (pi: ExtensionAPI) {
       return;
     }
     if (name === "resume") {
-      const sessions = await SessionManager.list(ctx.cwd, ctx.sessionManager.getSessionDir());
+      const sessions = await listSessions(ctx);
       const selected = sessions.find((session) => session.id === args[0]);
       if (args.length !== 1 || !selected) throw new Error("Choose a saved session in the browser");
       access.replacementId = id;
@@ -480,7 +486,7 @@ export default function (pi: ExtensionAPI) {
       }
       if (request.method === "GET" && url.pathname === "/sessions") {
         const currentId = ctx.sessionManager.getSessionId();
-        const sessions = await SessionManager.list(ctx.cwd, ctx.sessionManager.getSessionDir());
+        const sessions = await listSessions(ctx);
         response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
         return response.end(JSON.stringify(sessions.map(({ id, name, firstMessage, modified, messageCount }) => ({
           id, name: name || firstMessage || "Empty session", modified, messageCount,
@@ -566,7 +572,7 @@ export default function (pi: ExtensionAPI) {
           if (pi.getSettings().images?.blockImages) return reply(response, 400, "Images are blocked by Pi's images.blockImages setting");
           const model = ctx.model;
           if (!model?.input.includes("image")) return reply(response, 400, "The selected model does not support image input. Select an image-capable model in the terminal");
-          // Pi 1.5.0's schema-derived inputLimits type is unknown with strictNullChecks off
+          // Pi's schema-derived inputLimits is unknown with strictNullChecks off.
           const inputLimits = model.inputLimits as { images?: { resize?: Parameters<typeof resizeImage>[2] } };
           for (const source of sources) {
             if (!["image/png", "image/jpeg", "image/webp"].includes(source?.mimeType)) return reply(response, 400, "Attach PNG, JPEG, or WebP images");
@@ -578,7 +584,7 @@ export default function (pi: ExtensionAPI) {
             let image;
             try {
               if (imageFormat(data).mimeType !== source.mimeType) return reply(response, 400, "Image data does not match its PNG, JPEG, or WebP media type");
-              // Queued follow-ups can skip Pi's automatic image resizing
+              // Validate and resize before accepting the upload, even if Pi's auto-resize is off.
               image = await resizeImage(data, source.mimeType, inputLimits?.images?.resize);
             } catch {
               return reply(response, 400, "Cannot read this image as PNG, JPEG, or WebP. Choose another image");
