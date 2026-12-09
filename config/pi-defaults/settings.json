@@ -5,7 +5,7 @@
     "+find"
   ],
   "fullscreenExitOutput": "resume-hint",
-  "fullscreenWheelScrollLines": 1,
+  "fullscreenWheelScrollLines": 2,
   "hideThinkingBlock": false,
   "showHardwareCursor": true,
   "tuiMode": "fullscreen"

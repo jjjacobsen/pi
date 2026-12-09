@@ -6,7 +6,7 @@ keys from [`config/pi-defaults/`](../config/pi-defaults) in
 and does not install packages. Run `/reload` in open Pi sessions
 
 The defaults enable codemode, `grep`, and `find`. They use fullscreen mode with
-visible thinking, the terminal cursor, one line per wheel event, and a resume
+visible thinking, the terminal cursor, two lines per wheel event, and a resume
 hint on exit. Page Up and Page Down scroll by half a page. Home and End jump
 to the start and end. On Mac, use Fn with the arrow keys
 
