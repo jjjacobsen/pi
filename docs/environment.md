@@ -235,6 +235,12 @@ script install. Both sides use the default Pi agent directory, `~/.pi/agent`,
 and need their [own role file](pi-settings.md#private-backup) in
 `~/.config/pi-worker-sync/`
 
+Optional [standalone worker updates](pi-settings.md#standalone-linux-arm64-worker-updates)
+need Linux ARM64, Bash, sudo, curl, GNU tar and coreutils, and direct HTTPS access
+to the [official Pi releases](https://github.com/earendil-works/pi/releases).
+They use `/usr/local/sbin/pi-standalone-update`, `/usr/local/bin/pi`, and the
+version directories under `/usr/local/lib/pi-coding-agent/`
+
 ## Local resources
 
 - Obsidian vault: `~/Documents/obsidian`

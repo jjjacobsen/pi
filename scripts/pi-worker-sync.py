@@ -4,6 +4,7 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
+from shutil import which
 from tempfile import NamedTemporaryFile
 
 HOME = Path.home()
@@ -70,6 +71,28 @@ def defaults():
         merged = read_json(source / name) | current
         if not path.exists() or merged != current:
             write_changed(path, dump_json(merged).encode())
+
+
+def standalone_worker_update():
+    launch = Path("/usr/local/bin/pi")
+    helper = Path("/usr/local/sbin/pi-standalone-update")
+    system, _, _, _, arch = os.uname()
+    if (os.geteuid() == 0 or (system, arch) != ("Linux", "aarch64")
+            or not (CONFIG / "AGENTS.worker.md").is_file() or which("pi") != str(launch)
+            or not launch.is_symlink()
+            or launch.resolve().parent.parent != Path("/usr/local/lib/pi-coding-agent")
+            or helper.is_symlink() or not helper.is_file() or helper.stat().st_uid != 0
+            or helper.stat().st_mode & 0o022 or not os.access(helper, os.X_OK)):
+        sys.exit("Expected a Linux ARM64 worker with the root-owned standalone Pi install and updater")
+
+    path = AGENT / "settings.json"
+    current = read_json(path)
+    command = ["/usr/bin/sudo", "-n", "--", str(helper)]
+    if "selfUpdateCommand" not in current:
+        current["selfUpdateCommand"] = command
+        write_changed(path, dump_json(current).encode())
+    elif current["selfUpdateCommand"] != command:
+        sys.exit("A different selfUpdateCommand is already set")
 
 
 def compose(role, common):
@@ -144,6 +167,8 @@ if __name__ == "__main__":
     match sys.argv[1:]:
         case ["defaults"]:
             defaults()
+        case ["standalone-worker-update"]:
+            standalone_worker_update()
         case ["compose", "controller"]:
             compose("controller", read_common())
         case ["compose", "worker"]:
@@ -153,4 +178,4 @@ if __name__ == "__main__":
         case ["push"]:
             sys.exit(push())
         case _:
-            sys.exit("Usage: pi-worker-sync.py {defaults|compose controller|compose worker|push}")
+            sys.exit("Usage: pi-worker-sync.py {defaults|standalone-worker-update|compose controller|compose worker|push}")

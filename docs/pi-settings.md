@@ -97,6 +97,34 @@ and remove the `pi-worker-sync` theme hook. To return to a standalone
   authentication, physical devices, and external actions. Pass these rules
   and the authorized task scope to a delegated automation tool
 
+## Standalone Linux ARM64 worker updates
+
+Use only on a worker with a root-owned `/usr/local/bin/pi` symlink to
+`/usr/local/lib/pi-coding-agent/<version>/pi`. The worker needs an existing Pi
+settings file and `~/.config/pi-worker-sync/AGENTS.worker.md`. Do not use this
+setup for Omarchy or mise installs
+
+From a reviewed clone on the worker, install the helper as an administrator,
+then opt in as the normal Pi user:
+
+```sh
+sudo install -o root -g root -m 0755 scripts/pi-standalone-update.sh /usr/local/sbin/pi-standalone-update
+/usr/bin/python3 scripts/pi-worker-sync.py standalone-worker-update
+pi update
+pi --version
+```
+
+If passwordless sudo is not already available for the helper, use `visudo` to
+allow only this command with no arguments. Replace `USER` with the Pi user:
+
+```sudoers
+USER ALL=(root) NOPASSWD: NOSETENV: /usr/local/sbin/pi-standalone-update ""
+```
+
+Run `pi update` as the normal user for future updates. Old version directories
+stay in place for running sessions and rollback. This setup does not change
+worker sync, packages, or timers
+
 ## Dictation
 
 Use Voxtype for system-wide desktop dictation, including in the Pi terminal.

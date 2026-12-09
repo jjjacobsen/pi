@@ -846,6 +846,13 @@ and replaces each changed file atomically. The timer retries failed transfers
 with current laptop settings. The bootstrap links the tracked timer, service,
 and Omarchy theme hook to the clone and applies public defaults to missing keys
 
+Standalone ARM64 workers can opt in locally to a `selfUpdateCommand` that
+runs the root-owned `pi-standalone-update` helper with no arguments. Sync does
+not send or set this key. The helper resolves the latest stable upstream tag,
+checks the ARM64 archive against its published SHA256SUMS, and installs it into
+a new version directory before replacing the launch symlink atomically. It
+never runs Pi as root and leaves previous installs in place
+
 # Search extension (`extensions/search.ts`)
 
 ## Goal
