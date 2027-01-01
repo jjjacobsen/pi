@@ -17,14 +17,6 @@ See [environment and dependencies](docs/environment.md) for feature-specific API
 keys, browser, device and audio setup, external resources, and development tools
 Optional feature dependencies are not required just to run Pi
 
-## Laptop config sync
-
-Optional [worker sync](docs/pi-settings.md#laptop-worker-sync) sends selected Pi
-preferences, shared private instructions, and the Omarchy palette to enrolled
-SSH hosts. The controller and workers get separate computer-use rules.
-Host-specific instructions stay local. A [standalone Linux ARM64 worker](docs/pi-settings.md#standalone-linux-arm64-worker-updates)
-can opt in to `pi update` without changing controller or sync settings
-
 ## Layout
 
 - `extensions/` - TypeScript extension modules and shared helpers

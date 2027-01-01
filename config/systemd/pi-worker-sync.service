@@ -1,8 +1,0 @@
-[Unit]
-Description=Sync selected Pi config to enrolled workers
-ConditionPathExists=%h/.config/pi-worker-sync/hosts
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/uv run --no-project --no-python-downloads --offline --python /usr/bin/python3 %h/.config/pi-worker-sync/repo/scripts/pi-worker-sync.py push
-TimeoutStartSec=30s

@@ -825,34 +825,6 @@ requires the private link again, even during recovery. Recovery never resends pr
 or commands. A timed-out command can still finish. Tab closure or mobile OS
 eviction can require the private link again. Phone sleep does not stop Pi
 
-# Pi worker sync (`scripts/pi-worker-sync.py`)
-
-The laptop owns the allowed model, thinking, and display/tool preferences in
-`settings.json`. Sync preserves other worker settings, including theme
-selection, packages, and trust. It sends keybindings, the browser, commit,
-device, image, and subagent model slots, and the exact generated Omarchy
-palette. Missing keybindings or model slot files do not remove worker files
-
-For instructions, the laptop sends only the role-neutral `AGENTS.common.md`.
-The laptop uses the controller policy and `AGENTS.controller.md`. The SSH
-receiver uses the worker policy and `AGENTS.worker.md`, never the controller
-file or the laptop's generated `AGENTS.md`. Both policies come from the sync
-script, not from the payload. A missing role file stops the update before any
-files change on that host. Sync does not read or send auth, sessions, or other
-files. The role policy is an instruction, not a tool or OS permission check
-
-SSH carries the config on standard input. The worker skips unchanged files
-and replaces each changed file atomically. The timer retries failed transfers
-with current laptop settings. The bootstrap links the tracked timer, service,
-and Omarchy theme hook to the clone and applies public defaults to missing keys
-
-Standalone ARM64 workers can opt in locally to a `selfUpdateCommand` that
-runs the root-owned `pi-standalone-update` helper with no arguments. Sync does
-not send or set this key. The helper resolves the latest stable upstream tag,
-checks the ARM64 archive against its published SHA256SUMS, and installs it into
-a new version directory before replacing the launch symlink atomically. It
-never runs Pi as root and leaves previous installs in place
-
 # Search extension (`extensions/search.ts`)
 
 ## Goal

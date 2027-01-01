@@ -2,35 +2,30 @@
 set -euo pipefail
 umask 077
 
-repo=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
-sync_dir=$HOME/.config/pi-worker-sync
-units=$HOME/.config/systemd/user
-hooks=$HOME/.config/omarchy/hooks/theme-set.d
+if (( $# )); then
+    printf 'Usage: bash scripts/bootstrap-pi.sh\n' >&2
+    exit 2
+fi
 
-case "${1:-}" in
-    defaults|laptop) ;;
-    *) printf 'Usage: bash scripts/bootstrap-pi.sh {defaults|laptop}\n' >&2; exit 2 ;;
-esac
+exec uv run --no-project --no-python-downloads --offline --python /usr/bin/python3 - "$(dirname -- "$0")/../config/pi-defaults" <<'PY'
+import json
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-run_sync() {
-    uv run --no-project --no-python-downloads --offline --python /usr/bin/python3 "$repo/scripts/pi-worker-sync.py" "$@"
-}
+source = Path(sys.argv[1])
+agent = Path.home() / ".pi/agent"
+agent.mkdir(parents=True, exist_ok=True)
 
-run_sync defaults
-[[ $1 == laptop ]] || exit 0
-
-link() {
-    if [[ ! -L $2 || $(readlink "$2") != "$1" ]]; then
-        ln -sfn "$1" "$2"
-    fi
-}
-
-run_sync compose controller
-mkdir -p "$units" "$hooks"
-link "$repo" "$sync_dir/repo"
-for unit in pi-worker-sync.service pi-worker-sync.timer; do
-    link "$repo/config/systemd/$unit" "$units/$unit"
-done
-link "$repo/config/omarchy/pi-worker-sync" "$hooks/pi-worker-sync"
-systemctl --user daemon-reload
-systemctl --user enable --now pi-worker-sync.timer
+for name in ("settings.json", "keybindings.json"):
+    path = agent / name
+    exists = path.exists()
+    current = json.loads(path.read_text(encoding="utf-8")) if exists else {}
+    defaults = json.loads((source / name).read_text(encoding="utf-8"))
+    merged = defaults | current
+    if not exists or merged != current:
+        with TemporaryDirectory(dir=agent) as tmp:
+            staged = Path(tmp) / name
+            staged.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            staged.replace(path)
+PY

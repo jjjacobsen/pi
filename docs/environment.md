@@ -36,11 +36,13 @@ repository development tools. Update Pi through the system package manager
 The package ships `CHANGELOG.md`, `README.md`, `docs/`, and `examples/` under
 `/usr/lib/pi-coding-agent`
 
-## Dedicated desktop worker
+## Private desktop on Raspberry Pi 5
 
-For the Raspberry Pi 5 on Debian ARM64, run `ssh -T pi5 'sudo -n bash -s' < scripts/pi5-desktop.sh` from this clone. This enables a private Xvfb/Openbox desktop at boot, with no network listener. On the worker, run `sudo -u pi-desktop pi-desktop COMMAND` to launch an app or use `xdotool` for input. Capture the desktop with `sudo -u pi-desktop pi-desktop screenshot > /tmp/worker-screen.png` and inspect the PNG. Do not target the host login display. The separate desktop account is not a sandbox for untrusted code
-
-For browser tasks use the Pi browser tool with headless `agent-browser`. For Android tasks use a worker with a supported emulator host and a dedicated AVD. The Google Android Emulator does not ship a Linux ARM64 host build for the Pi 5
+On the Debian ARM64 host named `pi5`, `sudo bash scripts/pi5-desktop.sh`
+sets up a local Xvfb/Openbox desktop with no network listener.
+Use `sudo -u pi-desktop pi-desktop COMMAND` to launch an app or
+`sudo -u pi-desktop pi-desktop screenshot > /tmp/pi-desktop.png` to capture the
+private display. The separate desktop account is not a sandbox for untrusted code
 
 ## Browser and device workers
 
@@ -224,18 +226,13 @@ memory, not in the model conversation or a database. Other commands are rejected
 Terminal confirmation dialogs still need the terminal. Do not retry a command
 after a network error until you check its result and the current session
 
-## Pi worker sync
+## Pi defaults and standalone updates
 
-The [defaults and worker sync bootstrap](pi-settings.md) needs `uv` and
-`/usr/bin/python3` (3.10 or later). Laptop sync also needs systemd user units,
-`/usr/bin/uv`, the generated Omarchy palette at
-`~/.local/state/omarchy/current/theme/pi.json`, and non-interactive SSH with
-verified host keys. Workers use `/usr/bin/python3` over SSH and need no sync
-script install. Both sides use the default Pi agent directory, `~/.pi/agent`,
-and need their [own role file](pi-settings.md#private-backup) in
-`~/.config/pi-worker-sync/`
+The [local defaults bootstrap](pi-settings.md) needs `uv` and
+`/usr/bin/python3` (3.9 or later). It uses the default Pi agent directory,
+`~/.pi/agent`
 
-Optional [standalone worker updates](pi-settings.md#standalone-linux-arm64-worker-updates)
+Optional [standalone Pi updates](pi-settings.md#standalone-linux-arm64-updates)
 need Linux ARM64, Bash, sudo, curl, GNU tar and coreutils, and direct HTTPS access
 to the [official Pi releases](https://github.com/earendil-works/pi/releases).
 They use `/usr/local/sbin/pi-standalone-update`, `/usr/local/bin/pi`, and the
