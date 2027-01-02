@@ -353,7 +353,11 @@ export default function (pi: ExtensionAPI) {
       liveVersion++;
     }
   });
-  pi.on("session_before_compact", () => { compacting = true; });
+  // Pi awaits earlier compaction hooks before dispatching ours.
+  const markCompacting = () => { compacting = true; };
+  const unsubscribe = pi.events.on("pi:bounded-compaction-start", markCompacting);
+  pi.on("session_shutdown", () => { unsubscribe(); });
+  pi.on("session_before_compact", markCompacting);
   pi.on("session_compact", () => { compacting = false; });
   pi.on("session_compact_failed", () => { compacting = false; });
   pi.on("session_tree", () => { live = undefined; liveVersion++; });

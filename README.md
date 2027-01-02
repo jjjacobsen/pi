@@ -221,6 +221,17 @@ balance in USD using `X_BEARER_TOKEN`. Missing credentials or request errors
 show under that provider without blocking the others. It does not collect
 session usage or write a cache. The view is adapted from omp (can1357/oh-my-pi)
 
+### compaction - bounded session summaries
+
+Automatic compaction and `/compact [instructions]` keep Pi's recent messages
+verbatim and rewrite older context into one checkpoint. The target is at most
+8,000 tokens. The extension requests up to 12,000 output tokens and rejects
+incomplete or oversized summaries instead of truncating them. If it fails,
+retry `/compact` with a narrower focus. No separate memory store is used
+
+When space permits, the terminal footer shows the active branch's compaction
+count and the latest summary's estimated size, for example `compact×3 ~6.1k tok`
+
 ### footer - custom status footer via /footer
 
 The custom footer shows your workspace, git branch and status (`↑N ↓N` upstream

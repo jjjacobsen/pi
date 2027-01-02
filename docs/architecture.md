@@ -872,6 +872,24 @@ A missing `EXA_API_KEY` produces a clear failed tool result. The public
 parameter names remain `mode`, `numResults`, `recencyFilter`, and
 `domainFilter`
 
+# Bounded compaction (`extensions/compaction.ts`)
+
+`session_before_compact` uses Pi's prepared cut point, previous summary, new
+history and split-turn prefix. One request to the active model consolidates
+user preferences, corrections, decisions and rationale, unfinished work, and
+next steps. The recent tail stays outside that request. Manual instructions
+apply within the same budget. Pi persists the checkpoint and reported usage
+
+The prompt targets 8k tokens. The request asks for at most 12k or the model's
+smaller limit. Reject incomplete responses, reported output above that limit,
+and summaries above 48,000 UTF-8 bytes. The byte guard is not an exact token
+count. Cancel rather than fall back to unbounded compaction. The extension
+emits `pi:bounded-compaction-start` before awaiting the model so the remote
+page can show progress regardless of hook order. Pi's completion and failure
+events clear that state
+
+Based on Pi's [custom compaction example](https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/examples/extensions/custom-compaction.ts)
+
 # Footer extension (`extensions/footer.ts`)
 
 ## Goal
