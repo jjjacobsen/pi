@@ -229,9 +229,6 @@ verbatim and rewrite older context into one checkpoint. The target is at most
 incomplete or oversized summaries instead of truncating them. If it fails,
 retry `/compact` with a narrower focus. No separate memory store is used
 
-When space permits, the terminal footer shows the active branch's compaction
-count and the latest summary's estimated size, for example `compact×3 ~6.1k tok`
-
 ### footer - custom status footer via /footer
 
 The custom footer shows your workspace, git branch and status (`↑N ↓N` upstream

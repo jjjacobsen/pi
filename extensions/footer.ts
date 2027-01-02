@@ -6,10 +6,9 @@
  *   line 2:  ↑26 ↓44 CH95.0% $0.000 38,234/1.0M 12.4 tok/s   ...   deepseek-v4-flash • max
  *
  * vs the built-in footer this drops the R (cache read), W (cache write),
- * and (auto) compaction segments. When space permits, `compact×2 ~1.8k tok`
- * shows the active branch's compaction count and latest compaction summary's
- * estimated size. The tok/s readout starts at 0.0, updates while streaming,
- * and freezes at the last value once idle. The live value is a
+ * and (auto) compaction segments, and adds a tok/s
+ * readout: always visible (starts at 0.0 until the first stream), live
+ * while streaming, frozen at the last value once idle. The live value is a
  * rolling average over the last ~15s of streaming, excluding downtime
  * pauses, so it reads steady instead of jumping chunk to chunk.
  * Model + reasoning level stay right-aligned.
@@ -33,7 +32,7 @@
  * /footer toggles the terminal footer and remote browser strip.
  */
 
-import type { ExtensionAPI, ExtensionContext, SessionEntry, Theme } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import type { TUI } from "@earendil-works/pi-tui";
 import { execFile } from "node:child_process";
@@ -70,7 +69,7 @@ const GIT_STATUS_POLL_MS = 3000;
 // Poll less often than git while keeping forgotten browsers visible.
 const BROWSER_STATUS_POLL_MS = 10000;
 
-// Rough chars-per-token for the tok/s and compaction summary estimates
+// Rough chars-per-token for the live tok/s estimate
 const CHARS_PER_TOKEN = 4;
 // Tok/s smoothing: rolling average over SAMPLE_WINDOW_MS of history, counting
 // only active streaming time (inter-sample gaps > MAX_GAP_MS are downtime and
@@ -119,7 +118,6 @@ let streaming = false;
 let lastTokPerSec = "0.0"; // always shown; "0.0" until the first measurement
 let streamFrozen = false; // a tok/s value was frozen during the current stream
 let totalsCache;
-let compactionCache: { leaf: SessionEntry; count: number; latestTokens: number | undefined; label: string } | undefined;
 
 // =============================================================================
 // Formatting helpers
@@ -306,44 +304,10 @@ function currentTokPerSec(): string {
 // Rendering
 // =============================================================================
 
-function compactionIndicator(ctx: ExtensionContext): string {
-	const manager = ctx.sessionManager;
-	const leaf = manager.getLeafEntry();
-	if (!leaf) return "";
-	if (leaf === compactionCache?.leaf) return compactionCache.label;
-
-	let count = 0;
-	let latestTokens: number | undefined;
-	// Walk only new entries when the branch extends, or rebuild on a branch switch.
-	let entry: SessionEntry | undefined = leaf;
-	while (entry) {
-		if (entry === compactionCache?.leaf) {
-			count += compactionCache.count;
-			latestTokens ??= compactionCache.latestTokens;
-			break;
-		}
-		if (entry.type === "compaction") {
-			count++;
-			latestTokens ??= Math.ceil(entry.summary.length / CHARS_PER_TOKEN);
-		}
-		entry = entry.parentId ? manager.getEntry(entry.parentId) : undefined;
-	}
-	const label = latestTokens === undefined ? "" : `compact×${count} ~${formatTokens(latestTokens)} tok`;
-	compactionCache = { leaf, count, latestTokens, label };
-	return label;
-}
-
-function justify(left: string, right: string, width: number, extra: string): string {
-	let leftWidth = visibleWidth(left);
+function justify(left: string, right: string, width: number): string {
+	const leftWidth = visibleWidth(left);
 	const rightWidth = visibleWidth(right);
 	const minPad = 2;
-	if (extra) {
-		const extraWidth = minPad + visibleWidth(extra);
-		if (leftWidth + extraWidth + minPad + rightWidth <= width) {
-			left += " ".repeat(minPad) + extra;
-			leftWidth += extraWidth;
-		}
-	}
 	if (leftWidth + minPad + rightWidth <= width) {
 		return left + " ".repeat(width - leftWidth - rightWidth) + right;
 	}
@@ -411,7 +375,7 @@ function renderFooter(ctx: ExtensionContext, theme: Theme, footerData: FooterDat
 	}
 	parts.push(theme.fg("dim", `$${cost.toFixed(3)}`));
 	parts.push(theme.fg(state.contextColor, state.context));
-	// Keep tok/s after the other core stats so it does not shift them
+	// tok/s last so the rest of the line never shifts when it appears
 	parts.push(theme.fg("dim", `${currentTokPerSec()} tok/s`));
 	const left = parts.join("  ");
 
@@ -420,8 +384,7 @@ function renderFooter(ctx: ExtensionContext, theme: Theme, footerData: FooterDat
 	if (state.modelProvider) right += theme.fg("dim", `${state.modelProvider} `);
 	right += theme.fg("accent", state.model);
 	if (state.reasoning) right += theme.fg("dim", ` • ${state.reasoning}`);
-	const compaction = compactionIndicator(ctx);
-	lines.push(justify(left, right, width, compaction ? theme.fg("dim", compaction) : ""));
+	lines.push(justify(left, right, width));
 
 	// Line 3: extension statuses (only when set), same as built-in footer
 	const statuses = footerData.getExtensionStatuses();
@@ -529,7 +492,6 @@ export default function (pi: ExtensionAPI) {
 	pi.on("model_select", rerender);
 	pi.on("thinking_level_select", rerender);
 	pi.on("session_info_changed", rerender);
-	pi.on("session_tree", rerender);
 	// Re-render right after /compact: getContextUsage() flips to tokens: null
 	// (displayed ?/1.0M) and session_info_changed does not fire for compaction
 	pi.on("session_compact", rerender);
@@ -537,7 +499,6 @@ export default function (pi: ExtensionAPI) {
 	pi.on("session_start", (_event, ctx) => {
 		lastTokPerSec = "0.0"; // fresh session starts at 0.0, not a stale frozen value
 		totalsCache = undefined;
-		compactionCache = undefined;
 		unsubscribeState = pi.events.on(FOOTER_STATE_REQUEST, (reply: (state: FooterState | null) => void) => {
 			reply(readState?.() ?? null);
 		});
